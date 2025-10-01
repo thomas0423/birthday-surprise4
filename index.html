@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Yi Ting!</title>
+<style>
+body {
+    font-family: 'Arial', sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow-x: hidden;
+    position: relative;
+    height: 100vh;
+    animation: backgroundShift 15s ease-in-out infinite alternate;
+    background: linear-gradient(to bottom, #ffecd2, #fcb69f);
+}
+@keyframes backgroundShift {
+    0% { background: linear-gradient(to bottom, #ffecd2, #fcb69f); }
+    50% { background: linear-gradient(to bottom, #ffecd2, #ffb6c1); }
+    100% { background: linear-gradient(to bottom, #ffe4e1, #fcb69f); }
+}
+
+h1, h2 { color: #ff4081; animation: fadeIn 2s ease-in-out; }
+
+.page1-heading {
+    font-size:3em;
+    animation: glow 2.5s ease-in-out infinite alternate, zoomIn 2s ease infinite alternate;
+    text-shadow: 0 0 10px #ff4081, 0 0 20px #ff69b4;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes glow {
+    0% { text-shadow: 0 0 10px #ff4081, 0 0 20px #ff69b4; color:#ff4081;}
+    50% { text-shadow: 0 0 20px #ff69b4, 0 0 30px #ff1493; color:#ff69b4;}
+    100% { text-shadow: 0 0 10px #ff4081, 0 0 20px #ff69b4; color:#ff4081;}
+}
+@keyframes zoomIn { from {transform:scale(1);} to {transform:scale(1.05);} }
+@keyframes fadeIn { from {opacity:0; transform:translateY(-20px);} to {opacity:1; transform:translateY(0);} }
+@keyframes slideFade { from {opacity:0; transform:translateX(100px);} to {opacity:1; transform:translateX(0);} }
+
+.page { display: none; padding: 20px; transition: all 1s ease; position: relative; z-index: 1; }
+.active { display: block; animation: slideFade 1s ease; }
+
+button {
+    background-color: #ff4081;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    margin: 20px;
+    font-size: 1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    z-index:2;
+    position: relative;
+    animation: pulse 2s infinite alternate;
+}
+button:hover { background-color: #e73370; }
+@keyframes pulse { from {transform:scale(1);} to {transform:scale(1.05);} }
+
+#stars, #heartsCanvas, #confetti, #sparkles { 
+    position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; 
+}
+
+/* Page 2 photo gallery */
+.photo-gallery { 
+    display:flex; 
+    flex-wrap: wrap; 
+    justify-content:center; 
+    align-items:center; 
+    position:relative;
+}
+.photo-gallery img {
+    width: 200px; 
+    margin:15px; 
+    border-radius:15px; 
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    opacity:0; 
+    transform: translateY(50px);
+    filter: blur(10px); 
+    transition: transform 0.5s ease, opacity 1s ease, filter 1.5s ease;
+}
+.photo-gallery img.show { 
+    opacity:1; 
+    transform: translateY(0) scale(1.05); 
+    filter: blur(0); 
+    animation: pulse 3s infinite alternate; 
+}
+.photo-gallery img:hover { 
+    transform: scale(1.1) rotate(-3deg); 
+    box-shadow:0 10px 25px rgba(0,0,0,0.5); 
+}
+
+#surpriseTextContainer {
+    max-width: 700px;
+    margin: 20px auto;
+    background: rgba(255, 240, 245, 0.8);
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    overflow-y: auto;
+    max-height: 400px;
+    font-size: 1.2em;
+    line-height: 1.6em;
+    color: #c71585;
+    font-family: 'Georgia', serif;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="heartsCanvas"></canvas>
+<canvas id="confetti"></canvas>
+<canvas id="sparkles"></canvas>
+
+<!-- Page 1 -->
+<div class="page active" id="page1">
+    <h1 class="page1-heading">Happy Birthday, Yi Ting! 🎉</h1>
+    <p>Click below to open your magical surprise!</p>
+    <button onclick="nextPage()">Open Gift 🎁</button>
+</div>
+
+<!-- Page 2 -->
+<div class="page" id="page2">
+    <h2>Our Memories ❤️</h2>
+    <div class="photo-gallery">
+        <img src="photo1.jpg" alt="Memory 1">
+        <img src="photo2.jpg" alt="Memory 2">
+        <img src="photo3.jpg" alt="Memory 3">
+    </div>
+    <button onclick="nextPage()">Next Surprise 🎈</button>
+</div>
+
+<!-- Page 3 -->
+<div class="page" id="page3">
+    <h2 style="color:#ff2d95; text-shadow:0 0 10px #ffb6c1;">A Special Message 💌</h2>
+    <div id="surpriseTextContainer"></div>
+    <button onclick="celebrate()">Open My Heart 💖</button>
+</div>
+
+<audio id="birthdayMusic" src="music.mp3" loop></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+// Play music after first click
+function playMusic() {
+    const music = document.getElementById("birthdayMusic");
+    music.play().catch(err => console.log("Autoplay blocked."));
+}
+
+let currentPage = 1;
+function nextPage(){
+    document.getElementById('page'+currentPage).classList.remove('active');
+    currentPage++;
+    document.getElementById('page'+currentPage).classList.add('active');
+
+    if(currentPage === 2 && !document.getElementById("birthdayMusic").playing){
+        playMusic();
+    }
+    if(currentPage === 2 || currentPage===3){ heartsEffect.start(); }
+    if(currentPage===2){
+        const photos = document.querySelectorAll('.photo-gallery img');
+        photos.forEach((img,index)=>{ setTimeout(()=>{ img.classList.add('show'); }, index*400); });
+    }
+}
+
+// Check if audio is playing
+Object.defineProperty(HTMLMediaElement.prototype, 'playing', {
+    get: function () {
+        return !!(this.currentTime > 0 && !this.paused && !this.ended && this.readyState > 2);
+    }
+});
+
+let alreadyCelebrated = false;
+
+// Celebration function
+function celebrate(){
+    const container = document.getElementById('surpriseTextContainer');
+
+    if(alreadyCelebrated){
+        confetti({particleCount:200, spread:100, origin:{y:0.6}});
+        heartsEffect.start();
+        return;
+    }
+
+    alreadyCelebrated = true;
+
+    const lines = [
+        "My dearest Yi Ting,",
+        "Today is your special day, and I want to fill it with all the love, joy, and warmth you bring into my life every single day.",
+        "Your smile lights up my world, your laugh is my favorite melody, and your love is the most precious gift I could ever ask for. 💖",
+        "Every moment with you is a treasure, and I can’t wait to create countless more memories together. You make my heart flutter in ways I never knew possible.",
+        "I may not be able to give you the whole universe, but I hope this little surprise brings a piece of my heart to you today. Always remember, you are loved beyond words.",
+        "Happy Birthday, my love! 🥰💗"
+    ];
+    container.innerHTML = "";
+    let i=0;
+    
+    function typeLine(){
+        if(i<lines.length){
+            const p = document.createElement('p');
+            p.innerText = lines[i];
+            container.appendChild(p);
+            i++;
+            setTimeout(typeLine, 1200);
+        } else {
+            showFinalMessage();
+        }
+    }
+    typeLine();
+
+    confetti({particleCount:300, spread:120, origin:{y:0.6}});
+    let interval = setInterval(()=>{ confetti({particleCount:100, spread:70, origin:{y:0.6}}); },1000);
+    setTimeout(()=>clearInterval(interval),5000);
+    heartsEffect.start();
+}
+
+function showFinalMessage(){
+    const final = document.createElement('div');
+    final.innerText = "Love U Forever, Mua Mua Mua 💖";
+    final.style.position = "fixed";
+    final.style.bottom = "20px";
+    final.style.right = "20px";
+    final.style.transform = "scale(0)";
+    final.style.fontSize = "2.5em";
+    final.style.color = "#ff1493";
+    final.style.textShadow = "0 0 10px #ff69b4, 0 0 20px #ff1493";
+    final.style.background = "rgba(255, 240, 245, 0.8)";
+    final.style.padding = "20px 35px";
+    final.style.borderRadius = "15px";
+    final.style.zIndex = "9999";
+    final.style.fontFamily = "'Georgia', serif";
+    final.style.textAlign = "center";
+    final.style.transition = "transform 1s ease-in-out";
+    document.body.appendChild(final);
+
+    setTimeout(()=>{ final.style.transform = "scale(1)"; }, 100);
+
+    confetti({particleCount:300, spread:120, origin:{ y:0.8 }});
+
+    setInterval(()=>{
+        final.style.transform = "scale(1.05)";
+        setTimeout(()=>{ final.style.transform = "scale(1)"; },500);
+    },1000);
+}
+
+// Stars animation
+const starsCanvas = document.getElementById('stars');
+const starsCtx = starsCanvas.getContext('2d');
+starsCanvas.width = window.innerWidth; starsCanvas.height = window.innerHeight;
+const stars = [];
+for(let i=0;i<100;i++){ stars.push({x:Math.random()*starsCanvas.width, y:Math.random()*starsCanvas.height, size:Math.random()*2+1}); }
+function animateStars(){
+    starsCtx.clearRect(0,0,starsCanvas.width,starsCanvas.height);
+    for(let s of stars){
+        starsCtx.fillStyle='white';
+        starsCtx.globalAlpha=0.5+0.5*Math.sin(Date.now()/500+s.x+s.y);
+        starsCtx.fillRect(s.x,s.y,s.size,s.size);
+    }
+    requestAnimationFrame(animateStars);
+}
+animateStars();
+
+// Hearts animation
+const heartsCanvas = document.getElementById('heartsCanvas');
+const heartsCtx = heartsCanvas.getContext('2d');
+heartsCanvas.width = window.innerWidth; heartsCanvas.height = window.innerHeight;
+const heartsEffect = {
+    hearts: [],
+    start: function(){
+        if(this.hearts.length===0){
+            for(let i=0;i<40;i++){
+                this.hearts.push({x: Math.random()*heartsCanvas.width, y: Math.random()*heartsCanvas.height, size: 10+Math.random()*15, speed:1+Math.random()*2, color:['#ff69b4','#ff1493','#ff2d95','#ffc0cb'][Math.floor(Math.random()*4)]});
+            }
+        }
+        this.animate();
+    },
+    animate: function(){
+        heartsCtx.clearRect(0,0,heartsCanvas.width,heartsCanvas.height);
+        this.hearts.forEach(h=>{
+            heartsCtx.fillStyle = h.color;
+            heartsCtx.beginPath();
+            heartsCtx.arc(h.x, h.y, h.size/2, 0, Math.PI*2);
+            heartsCtx.fill();
+            h.y -= h.speed;
+            if(h.y+h.size<0){ h.y=heartsCanvas.height; h.x=Math.random()*heartsCanvas.width; }
+        });
+        requestAnimationFrame(()=>this.animate());
+    }
+};
+
+// Sparkles animation
+const sparklesCanvas = document.getElementById('sparkles');
+const sparklesCtx = sparklesCanvas.getContext('2d');
+sparklesCanvas.width=window.innerWidth; sparklesCanvas.height=window.innerHeight;
+const sparkles = [];
+for(let i=0;i<60;i++){ sparkles.push({x:Math.random()*sparklesCanvas.width, y:Math.random()*sparklesCanvas.height, size:2+Math.random()*2, speed:0.5+Math.random()*0.5}); }
+function animateSparkles(){
+    sparklesCtx.clearRect(0,0,sparklesCanvas.width,sparklesCanvas.height);
+    sparkles.forEach(s=>{
+        sparklesCtx.fillStyle='rgba(255,255,255,0.8)';
+        sparklesCtx.beginPath();
+        sparklesCtx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        sparklesCtx.fill();
+        s.y -= s.speed;
+        if(s.y<0){ s.y=sparklesCanvas.height; s.x=Math.random()*sparklesCanvas.width; }
+    });
+    requestAnimationFrame(animateSparkles);
+}
+animateSparkles();
+</script>
+</body>
+</html>
